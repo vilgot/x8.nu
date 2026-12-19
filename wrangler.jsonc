@@ -1,8 +1,7 @@
 {
-  "name": "x8-nu",
+  "name": "x8nu",
   "compatibility_date": "2026-12-19",
   "assets": { "directory": "./public" },
-  "workers_dev": false,
-  "preview_urls": false,
-  "routes": [{ "pattern": "x8.nu", "custom_domain": true }]
+  "workers_dev": true,
+  "preview_urls": false
 }
