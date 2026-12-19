@@ -1,7 +1,11 @@
 {
-  "name": "x8nu",
-  "compatibility_date": "2026-12-19",
-  "assets": { "directory": "./public" },
-  "workers_dev": true,
-  "preview_urls": false
+	// Must match the Worker's name in the Cloudflare dashboard
+	"name": "x8nu",
+	"compatibility_date": "2026-12-19",
+	// Static site: Cloudflare serves the public folder, no Worker script needed
+	"assets": { "directory": "./public" },
+	"preview_urls": false,
+	// When x8.nu is Active in Cloudflare: set workers_dev to false and remove the // before "routes"
+	"workers_dev": true,
+	// "routes": [{ "pattern": "x8.nu", "custom_domain": true }]
 }
