@@ -10,13 +10,11 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 [hidden]{display:none!important}
 svg{flex:none}
 
-/* Bakgrund: guldljus uppifrån, blått och lila sken, gnistor */
+/* Bakgrund: blått och lila sken, snö */
 .bg{position:fixed;inset:0;z-index:-1;background:
-  radial-gradient(38% 34% at 50% 0,#b98a2e8c,transparent),
   radial-gradient(30% 45% at 12% 22%,#0f4c8a80,transparent),
   radial-gradient(34% 50% at 92% 30%,#4b2a9199,transparent),
   radial-gradient(26% 40% at 2% 88%,#43247f80,transparent),#0d162c}
-header::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,transparent 12%,#c8942c 35%,#fff0b0 50%,#c8942c 65%,transparent 88%);box-shadow:0 0 26px #ffc84c99}
 /* Snö: varje flinga faller (i) och vajar i sidled (i::after) */
 .bg i{position:absolute;top:-12px;animation:fall linear infinite}
 .bg i::after{content:"";display:block;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 9px 1px;animation:sway 4s ease-in-out infinite alternate}
@@ -83,8 +81,6 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(146px,44vw),
 .none{margin:30px 0 120px;text-align:center;color:#a9b6d3;font-size:17px}
 
 footer{display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 16px;border-top:1px solid #ffffff1a;font-size:13px;color:#93a2c4;background:#0a1122b3}
-footer a{display:grid;place-items:center;width:44px;height:44px;margin:-6px 0;color:#93a2c4;transition:color .15s}
-footer a:hover{color:#ffd45e}
 .more{display:none}
 .up{position:fixed;right:20px;bottom:20px;z-index:4;display:grid;place-items:center;width:48px;height:48px;border:1px solid #ffe08a;border-radius:12px;color:#241800;background:linear-gradient(#ffd862,#eeb02c);box-shadow:0 6px 18px #0009;transition:filter .15s}
 .up:hover{filter:brightness(1.1)}
