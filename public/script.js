@@ -19,22 +19,11 @@ const tag=e=>`<span class="tag ${e[2]}">${kind(e)[2]}${kind(e)[0]}</span>`;
 
 main.innerHTML=emotes.map((e,i)=>`<button class="card ${e[2]}" data-i="${i}">${pic(e)}<b>${e[1]}</b>${tag(e)}</button>`).join('');
 
-const face=id=>`<img alt="" src="${cdn(id,96)}">`,big=s=>s.replace(/(width|height)="12"/g,'$1="18"');
-const filters=[
-  [`All (${emotes.length})`,'<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>',()=>true],
-  ['King',face('NsF9xMEpSTWh5myg7kes'),e=>/^(King\b|Chess)/.test(e[1])],
-  ['Goblin',face('KTRBTU2b2vo8j2wVzYdq'),e=>/goblin/i.test(e[1])],
-  ['Skeleton',face('YjeA2iT63k9iyKNN2tu4'),e=>/skeleton/i.test(e[1])],
-  ['Princess',face('6TurNxmpZ5Gx3UML5oxn'),e=>/princess/i.test(e[1])],
-  ['Exclusive',big(star),e=>/[rn]/.test(e[2])],
-  ['Crystal',big(gem),e=>e[2]==='k'],
-  ['Pass Royale',face('LkqfdkY4dd2869i1ygGG'),e=>e[12]==='Pass Royale'],
-  ['Seasonal','<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18v11H3z" fill="#d63a3a"/><path d="M1.500 6.500h21V12h-21z" fill="#f05050"/><path d="M10 6.500h4V22h-4zM12 6.500C9 6.500 5 6 5 3.500S9.500 1 12 6.500c2.500-5.500 7-5.500 7-3s-4 3-7 3z" fill="#ffc83d"/></svg>',e=>/gift|reindeer|gingerbread|snow pile|falalala|santa|xmas|christmas|clashmas|logmas|jingle|grinch|festive|nutcracker|easter|^egg|pumpkin|catrina|mariachi|goblin monster|goblin costume|lunar|hongbao|newyear|bowler santa/i.test(e[1])]
-];
-$('.chips').innerHTML=filters.map(([n,icon],i)=>`<button aria-pressed="${!i}">${icon}${n}</button>`).join('');
-const chips=[...document.querySelectorAll('.chips button')];
-let active=0;
-// Rullistor: [rubrik, värde för en emote, sortering, text]
+// Bilder från fankitet
+const icons={Shop:'PsKBFV5UEiNryVMRArQM','Limited offer or event':'qrj4i153AtbofU9bncdS','Pass Royale':'LkqfdkY4dd2869i1ygGG',Event:'27sz3YcV9ejJ1PAvQ6JA','Free gift or code':'NdGh65o59FzsXVZne8tv','Challenge or tournament':'EjyrveBxcDwVMrJvDNeB',Ranked:'fQMhjBgbBnRxWXi14QrB','Crystals Market':'zv86QhiHc9G4GQrMdETi',
+  // Figurer där den automatiska bilden inte visar figuren själv
+  King:'NsF9xMEpSTWh5myg7kes','Mini P.E.K.K.A':'jF638iHmbiKQE3MtvUut',Musketeer:'K9ANb7kQKtqPXNkYR8fw','Dart Goblin':'9HziBGHTqf76csFUdk3M',Bomber:'FgGpjEhHddPQEGUjWtqq','Dark Prince':'VWNADiJrbcc1dk9XpEEt',Cannon:'ofQ8T61PajHLC31gjEoh','Inferno Dragon':'WKPHHaXPc6Chfz2DGP3s',Sparky:'Y56u7LXzCzUfqW8hKwE2',Miner:'F59vdvCRGBWMc8XraPLL'};
+// Menyer: [namn, värde för en emote, sortering, text]. Bilden är en ikon ovan eller en emote ur gruppen, helst säsongens Pass Royale-emote eller en utan inbyggd ram
 const lists=[
   ['Character',e=>e[11],(a,b)=>(a==='Other')-(b==='Other')||a.localeCompare(b)],
   ['Year',e=>e[6].slice(0,4),(a,b)=>b-a],
@@ -42,9 +31,11 @@ const lists=[
   ['How to get it',e=>e[12],(a,b)=>a.localeCompare(b)]
 ];
 $('.pick').innerHTML=lists.map(([title,get,order,text=v=>v])=>{
-  const n={};for(const e of emotes)if(get(e))n[get(e)]=(n[get(e)]||0)+1;
-  return `<select aria-label="${title}"><option value="">${title}: All</option>${Object.keys(n).sort(order).map(v=>`<option value="${v}">${text(v)} (${n[v]})</option>`).join('')}</select>`;
-}).join('')+'<button class="reset" hidden>Clear filters</button>';
+  const groups={};for(const e of emotes)if(get(e))(groups[get(e)]??=[]).push(e);
+  const option=v=>{const g=groups[v],id=icons[v]||(title==='Season'&&g.find(e=>e[12]==='Pass Royale')||g.find(e=>e[5])||g[0])[0];
+    return `<option value="${v}"><img loading="lazy" alt="" src="${cdn(id,96)}"><b>${text(v)}</b> <i>(${g.length})</i></option>`};
+  return `<select aria-label="${title}"><button><selectedcontent></selectedcontent></button><option value=""><b>${title}</b> <i>(All)</i></option>${Object.keys(groups).sort(order).map(option).join('')}</select>`;
+}).join('');
 const picks=[...document.querySelectorAll('.pick select')];
 // Punkter tas bort så att "pekka" hittar "P.E.K.K.A"
 const plain=s=>s.toLowerCase().replace(/[.'-]/g,'');
@@ -52,22 +43,20 @@ const update=()=>{
   const words=plain(find.value).split(/\s+/).filter(Boolean);let n=0;
   for(const c of main.children){
     const e=emotes[c.dataset.i],name=plain(e[1]);
-    c.hidden=!(filters[active][2](e)&&picks.every((p,i)=>!p.value||lists[i][1](e)===p.value)&&words.every(w=>name.includes(w)));n+=!c.hidden;
+    c.hidden=!(picks.every((p,i)=>!p.value||lists[i][1](e)===p.value)&&words.every(w=>name.includes(w)));n+=!c.hidden;
   }
   $('.none').hidden=n>0;
   picks.forEach(p=>p.classList.toggle('on',!!p.value));
-  const on=[active&&filters[active][0],...picks.map((p,i)=>p.value&&(i===2?'Season ':'')+p.value)].filter(Boolean);
+  const on=picks.map((p,i)=>p.value&&(i===2?'Season ':'')+p.value).filter(Boolean);
   $('.reset').hidden=!on.length&&!find.value;
-  const chosen=picks.filter(p=>p.value).length;$('.more').textContent='Filters'+(chosen?` (${chosen})`:'');
+  $('.more').textContent='Filters'+(on.length?` (${on.length})`:'');
   $('.count h2').textContent=on.join(' · ')||'All emotes';
   $('.count span').textContent=n+(n===1?' emote':' emotes');
 };
 update();
 find.oninput=update;
 picks.forEach(p=>p.onchange=update);
-const choose=i=>{active=i;chips.forEach((x,k)=>x.setAttribute('aria-pressed',k===i));update()};
-chips.forEach((b,i)=>b.onclick=()=>choose(i));
-$('.reset').onclick=()=>{find.value='';picks.forEach(p=>p.value='');choose(0)};
+$('.reset').onclick=()=>{find.value='';picks.forEach(p=>p.value='');update()};
 $('.more').onclick=()=>$('.more').setAttribute('aria-expanded',$('.pick').classList.toggle('open'));
 $('.sort').onclick=()=>{
   main.append(...[...main.children].reverse());

@@ -25,7 +25,7 @@ From the classic King Laugh to the newest Pass Royale exclusives.
 ## 👑 What you can do
 
 - 🔍 **Search** by name, like `Goblin Laugh`
-- 🎯 **Filter** by character, season, type and how to get it
+- 🎯 **Filter** by character, year, season and how to get it
 - 📜 **Open an emote** to see its date, season and how it was given out
 - 🔗 **Share an emote** with its own link, like [`x8.nu/#king-laugh`](https://x8.nu/#king-laugh)
 

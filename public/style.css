@@ -23,7 +23,7 @@ header::before{content:"";position:absolute;inset:0 0 auto;height:4px;background
 @keyframes fall{to{transform:translateY(calc(100vh + 24px))}}
 @keyframes sway{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
 
-header{padding:38px 16px 0;text-align:center}
+header{padding:38px 14px 0;text-align:center}
 h1{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;margin:0 0 34px;font:800 clamp(60px,6.4vw,86px)/1 Clash,Impact,sans-serif;text-transform:uppercase}
 /* EMOTES i loggans stil: brun tjocklek (texten), svart kontur (::before) och delad guldyta överst (::after) */
 h1 img{width:min(400px,78vw);height:auto;filter:drop-shadow(0 6px 14px #0009)}
@@ -31,30 +31,45 @@ h1 span{position:relative;margin:.1em 0 0 -11px;line-height:1;letter-spacing:.01
 h1 span::before,h1 span::after{content:attr(data-t);position:absolute;left:0;top:0}
 h1 span::before{z-index:-1;color:#000;-webkit-text-stroke:.12em #000;text-shadow:.02em .04em #000,.02em .08em #000}
 h1 span::after{top:-.015em;background:linear-gradient(#fff0cf 17%,#f9c566 30%,#f2a840 48%,#a65c28 51%,#d4862a 56%,#f7b845 74%,#e8992c 86%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;text-shadow:none}
-.bar{display:flex;justify-content:center;gap:16px;max-width:600px;margin:0 auto 26px}
+/* En rad: sök, menyer och sortering */
+.bar{display:flex;gap:10px;width:min(1180px,100%);margin:0 auto 36px}
 .find{position:relative;flex:1;min-width:0}
 .find svg{position:absolute;left:14px;top:13px;pointer-events:none;color:#a9b6d3}
-.find input{width:100%;height:44px;padding:0 14px 0 44px;border:1px solid #35456b;border-radius:9px;background:#141f3acc;font-size:16px}
-.find input{text-overflow:ellipsis}
+.find input,.pick select,.more{height:44px;border:1px solid #35456b;border-radius:11px;background-color:#141f3acc;transition:border-color .15s}
+.find input{width:100%;padding:0 14px 0 42px;font-size:16px;text-overflow:ellipsis}
 .find input::placeholder{color:#8f9dbd}
-.sort{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid #ffe08a;border-radius:9px;color:#241800;font-weight:700;white-space:nowrap;background:linear-gradient(#ffd862,#eeb02c);box-shadow:0 0 18px #ffbe3c59;transition:filter .15s}
+.find input:hover,.pick select:hover,.more:hover{border-color:#6583c4}
+.find input:focus{outline:none;border-color:#ffd45e}
+.sort{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border:1px solid #ffe08a;border-radius:11px;color:#241800;font-weight:700;font-size:14px;white-space:nowrap;background:linear-gradient(#ffd862,#eeb02c);transition:filter .15s}
 .sort:hover{filter:brightness(1.1)}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:16px}
-.pick{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:34px}
-.pick select,.reset{height:40px;padding:0 12px;border:1px solid #35456b;border-radius:9px;color:#fff;background-color:#18233f;font:inherit;font-size:14px;cursor:pointer}
-.pick select{width:190px}.pick select:hover,.reset:hover{border-color:#6583c4}
+.sort b{min-width:7.9em;text-align:left} /* plats för "Newest first", så att knappen inte ändrar storlek */
+.pick{display:flex;gap:10px}
+.pick select{width:177px;padding:0 28px 0 11px;color:#dbe5fb;font:inherit;font-size:14px;text-align:left;text-overflow:ellipsis;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a9b6d3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.500 1.500 4.500 4.500 4.500-4.500'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 .pick select.on{border-color:#ffd45e;color:#ffd474}
 .pick option{color:#fff;background:#18233f}
-.reset{border-style:dashed;color:#b9c9ec}
-.chips button{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid #35456b;border-radius:9px;background:#18233fd9;font-weight:700;font-size:14px;text-transform:uppercase;transition:background .15s,border-color .15s}
-.chips button:hover{border-color:#6583c4}
-.chips [aria-pressed=true]{border-color:#6bb2ff;background:linear-gradient(#2f7fe0,#1c5cb8);box-shadow:0 0 16px #2f8bff80}
-.chips img{width:24px;height:24px;object-fit:contain}
+/* Bilder i menyerna. Webbläsare utan base-select visar samma menyer med bara text */
+@supports(appearance:base-select){
+.pick select,.pick ::picker(select){appearance:base-select}
+.pick select{display:flex;align-items:center}
+.pick select::picker-icon,.pick option::checkmark{display:none}
+.pick select button,.pick selectedcontent{display:flex;align-items:center;gap:7px;padding:0;text-align:left;min-width:0;width:100%}
+.pick img{flex:none;width:26px;height:26px;object-fit:contain}
+.pick b{overflow:hidden;font-weight:inherit;white-space:nowrap;text-overflow:ellipsis}
+.pick selectedcontent i{display:none}
+.pick ::picker(select){min-width:270px;max-height:min(420px,60vh);margin-top:6px;padding:6px;border:1px solid #40568a;border-radius:13px;background:#16213d;box-shadow:0 18px 50px #000b;scrollbar-width:thin;scrollbar-color:#3a5080 transparent}
+.pick option{display:flex;align-items:center;gap:11px;min-height:42px;padding:3px 10px;border-radius:8px;background:none;font-size:14.5px}
+.pick option img{width:36px;height:36px}
+.pick option i{margin-left:auto;font-style:normal;font-size:13px;color:#93a2c4}
+.pick option:hover,.pick option:focus-visible{outline:none;background:#2a3a63}
+.pick option:checked{color:#ffd474}
+}
+.reset{height:32px;margin:-4px 0;padding:0 13px;border:1px solid #40568a;border-radius:20px;font-size:13px;color:#b9c9ec;background:#22304f}
+.reset:hover{border-color:#6f93dc}
 
 .count{display:flex;align-items:center;gap:16px;width:min(1180px,100% - 28px);margin:0 auto 18px}
 .count h2{margin:0;font-size:24px}
 .count::before{content:"";order:1;flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#f3b83f,#f3b83f1a)}
-.count span{order:2;color:#ffd474;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.count span{order:2;white-space:nowrap;color:#ffd474;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
 main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(146px,44vw),1fr));gap:16px;width:min(1180px,100% - 28px);margin:0 auto 60px}
 .card{display:flex;flex-direction:column;width:100%;padding:0 8px 10px;border:1.5px solid #34466e;border-radius:11px;text-align:center;background:linear-gradient(#22304f,#1a2542);box-shadow:0 4px 12px #0006;transition:transform .15s,border-color .15s,box-shadow .15s}
 .card:hover{transform:translateY(-3px);border-color:#6f93dc;box-shadow:0 8px 22px #1e66d659}
@@ -99,5 +114,6 @@ dt{color:#93a2c4}dd{margin:0;font-weight:700}
 .foot button:hover{border-color:#6f93dc}.foot :disabled{opacity:.35;pointer-events:none}
 .foot .link{display:grid;place-items:center;width:46px;padding:0;margin-left:auto}.foot .link.done{border-color:#58c98a;color:#7fe3ab}
 .foot .close{padding:0 26px;border:1px solid #ffe08a;border-radius:9px;color:#241800;background:linear-gradient(#ffd862,#eeb02c)}
-@media(max-width:620px){header{padding-top:40px}h1{margin-bottom:28px}h1 span{margin:-6px 0 0}.bar{flex-wrap:wrap;gap:10px;margin-bottom:14px}.find{flex:1 0 100%}.more,.sort{flex:1;justify-content:center;padding:0 12px}.more{display:block;height:44px;border:1px solid #35456b;border-radius:9px;background:#18233f;font-weight:700}.more[aria-expanded=true]{border-color:#ffd45e;color:#ffd474}.sort span{display:none}.chips{flex-wrap:nowrap;justify-content:flex-start;gap:8px;margin:0 -16px 14px;padding:2px 16px 6px;overflow-x:auto;scrollbar-width:none}.chips button{flex:none}.pick:not(.open){display:none}.pick{margin-bottom:22px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick select{width:100%}.reset{grid-column:1/-1}.chips button{padding:0 11px;font-size:13px}main{gap:10px}.in{grid-template-columns:minmax(0,1fr);gap:16px}.stage{min-height:0}.stage .e{width:min(270px,100%);margin:auto}dialog{padding:14px}.foot{gap:8px}.foot button{padding:0 10px}.foot .close{padding:0 15px}footer{padding-right:86px}.pick select{font-size:13px;padding:0 8px}}
+@media(max-width:1100px){.bar{flex-wrap:wrap}.find{flex:1 0 100%}.pick{flex:1}.pick select{flex:1;width:0}}
+@media(max-width:620px){header{padding-top:40px}h1{margin-bottom:28px}h1 span{margin:-6px 0 0}.bar{margin-bottom:24px}.more,.sort{flex:1}.more{display:block;font-weight:700;font-size:14px}.more[aria-expanded=true]{border-color:#ffd45e;color:#ffd474}.sort span{display:none}.pick{order:1;flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr}.pick:not(.open){display:none}.pick select{width:100%}.count{gap:10px}.count h2{font-size:20px}main{gap:10px}.in{grid-template-columns:minmax(0,1fr);gap:16px}.stage{min-height:0}.stage .e{width:min(270px,100%);margin:auto}dialog{padding:14px}.foot{gap:8px}.foot button{padding:0 10px}.foot .close{padding:0 15px}footer{padding-right:86px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
